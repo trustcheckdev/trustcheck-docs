@@ -1,0 +1,343 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TrustCheck public data",
+    "version": "1.0.0",
+    "description": "Read-only summaries used by the TrustCheck clients. Schemas describe the public fields consumed by the clients. Further response fields may be present.",
+    "contact": {
+      "url": "https://trustchecked.org/contact"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://trustchecked.org/api"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Read service status and uptime",
+        "responses": {
+          "200": {
+            "description": "Read service status and uptime",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "ok": true,
+                  "service": "TrustCheck",
+                  "version": "1.0.0",
+                  "uptimeSeconds": 360
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed. Check the HTTP status before parsing the body."
+          }
+        }
+      }
+    },
+    "/stats": {
+      "get": {
+        "operationId": "getStats",
+        "summary": "Read total and weekly counts",
+        "responses": {
+          "200": {
+            "description": "Read total and weekly counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stats"
+                },
+                "example": {
+                  "totalBreaches": 24,
+                  "totalRecordsRaw": 151650,
+                  "newThisWeekBreaches": 1,
+                  "newThisWeekRecords": 1400
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed. Check the HTTP status before parsing the body."
+          }
+        }
+      }
+    },
+    "/announcements": {
+      "get": {
+        "operationId": "getAnnouncements",
+        "summary": "List public product updates",
+        "responses": {
+          "200": {
+            "description": "List public product updates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Announcements"
+                },
+                "example": {
+                  "ok": true,
+                  "items": [
+                    {
+                      "id": "example-update",
+                      "title": "New SDK",
+                      "message": "The PHP client is available.",
+                      "tag": "update",
+                      "createdAt": "2026-07-03T10:00:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed. Check the HTTP status before parsing the body."
+          }
+        }
+      }
+    },
+    "/breaches": {
+      "get": {
+        "operationId": "getCatalog",
+        "summary": "List recent breach metadata",
+        "responses": {
+          "200": {
+            "description": "List recent breach metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                },
+                "example": {
+                  "ok": true,
+                  "totalCatalog": 24,
+                  "items": [
+                    {
+                      "name": "Example Store",
+                      "domain": "store.example",
+                      "date": "2026-06-18",
+                      "addedDate": "2026-07-01",
+                      "pwnCount": 1400,
+                      "fields": [
+                        "Email addresses"
+                      ],
+                      "verified": true,
+                      "description": "Fictional sample for integration tests."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed. Check the HTTP status before parsing the body."
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Case-insensitive substring of a catalog name, domain or affected data class.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Email addresses"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of entries returned, newest catalog additions first.",
+            "schema": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 120,
+              "default": 40
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "required": [
+          "ok",
+          "service",
+          "version",
+          "uptimeSeconds"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "uptimeSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          }
+        }
+      },
+      "Stats": {
+        "type": "object",
+        "required": [
+          "totalBreaches",
+          "totalRecordsRaw",
+          "newThisWeekBreaches",
+          "newThisWeekRecords"
+        ],
+        "properties": {
+          "totalBreaches": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          },
+          "totalRecordsRaw": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          },
+          "newThisWeekBreaches": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          },
+          "newThisWeekRecords": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          }
+        }
+      },
+      "Announcement": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "message",
+          "tag",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Announcements": {
+        "type": "object",
+        "required": [
+          "ok",
+          "items"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Announcement"
+            }
+          }
+        }
+      },
+      "Breach": {
+        "type": "object",
+        "required": [
+          "name",
+          "domain",
+          "date",
+          "addedDate",
+          "pwnCount",
+          "fields",
+          "verified",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date of the incident."
+          },
+          "addedDate": {
+            "type": "string",
+            "description": "Catalog addition date, or an empty string when unavailable."
+          },
+          "pwnCount": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "Catalog": {
+        "type": "object",
+        "required": [
+          "ok",
+          "totalCatalog",
+          "items"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "totalCatalog": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64",
+            "description": "Size before filtering or limiting the response."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Breach"
+            }
+          }
+        }
+      }
+    }
+  }
+}
